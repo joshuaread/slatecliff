@@ -945,7 +945,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the OPNR. It's small, useful, and leaves room in the budget to fill the rest of the stocking."
-   }
+   },
+   "related": [
+    "gifts-for-bourbon-lover",
+    "edc-gifts-for-boyfriend",
+    "first-christmas-gifts-new-boyfriend"
+   ],
+   "context_links": [
+    {
+     "placement": "classic-easy-fill-wide-mouth-flask-8-oz",
+     "target": "gifts-for-bourbon-lover",
+     "anchor": "more ideas for the bourbon drinker",
+     "text": "If he drinks bourbon, see {link}."
+    }
+   ]
   },
   {
    "slug": "leather-anniversary-gifts",
@@ -1131,7 +1144,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Lucca bifold. It's the most classic leather gift on the list."
-   }
+   },
+   "related": [
+    "gifts-for-father-in-law",
+    "gifts-for-bourbon-lover",
+    "first-christmas-gifts-new-boyfriend"
+   ],
+   "context_links": [
+    {
+     "placement": "leather-wrap-journal",
+     "target": "gifts-for-bourbon-lover",
+     "anchor": "flasks and tasting gifts for someone who drinks bourbon",
+     "text": "If he keeps tasting notes, pair this journal with {link}."
+    }
+   ]
   },
   {
    "slug": "coffee-gifts-for-dad",
@@ -1317,7 +1343,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Opus 2 grinder. Fresh-ground beans make every cup he brews better."
-   }
+   },
+   "related": [
+    "gifts-for-father-in-law",
+    "camping-gifts-under-100",
+    "cozy-winter-gifts-for-him"
+   ],
+   "context_links": [
+    {
+     "placement": "classic-stay-hot-french-press-48-oz",
+     "target": "camping-gifts-under-100",
+     "anchor": "brewing coffee on a camping trip",
+     "text": "If your dad camps, this French press is also one of our picks for {link}."
+    }
+   ]
   },
   {
    "slug": "edc-gifts-for-boyfriend",
@@ -1503,7 +1542,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Ridge Phantom. It replaces something he already carries with something better."
-   }
+   },
+   "related": [
+    "gifts-for-handy-husband",
+    "leather-anniversary-gifts",
+    "first-christmas-gifts-new-boyfriend"
+   ],
+   "context_links": [
+    {
+     "placement": "skeletool",
+     "target": "gifts-for-handy-husband",
+     "anchor": "repair tools for the handy man at home",
+     "text": "If he does bigger jobs around the house, see our {link}."
+    }
+   ]
   },
   {
    "slug": "gifts-for-handy-husband",
@@ -1702,7 +1754,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Wave Plus. It's the tool he'll reach for on every small job."
-   }
+   },
+   "related": [
+    "camping-gifts-under-100",
+    "edc-gifts-for-boyfriend",
+    "gifts-for-father-in-law"
+   ],
+   "context_links": [
+    {
+     "placement": "rev",
+     "target": "edc-gifts-for-boyfriend",
+     "anchor": "a first multitool for your boyfriend",
+     "text": "Shopping for a boyfriend instead? See our guide to choosing {link}."
+    }
+   ]
   },
   {
    "slug": "gifts-for-bourbon-lover",
@@ -1885,7 +1950,26 @@
     "dim": "Tie to the drink",
     "fit_h": "Which bourbon gift fits him",
     "cta": "If you only buy one thing, make it the flask. It's the most bourbon-specific gift here, and he'll use it every season."
-   }
+   },
+   "related": [
+    "gifts-for-father-in-law",
+    "leather-anniversary-gifts",
+    "cozy-winter-gifts-for-him"
+   ],
+   "context_links": [
+    {
+     "placement": "lone-pine-candle",
+     "target": "gifts-for-father-in-law",
+     "anchor": "an understated gift for your spouse’s dad",
+     "text": "This candle is also {link}."
+    },
+    {
+     "placement": "seafarer-crew-sweater-in-ember-donegal-2610",
+     "target": "cozy-winter-gifts-for-him",
+     "anchor": "warm sweaters and other winter comforts",
+     "text": "If he likes to stay warm, browse our {link}."
+    }
+   ]
   },
   {
    "slug": "camping-gifts-under-100",
@@ -2071,7 +2155,26 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Legendary Bottle. It goes on every trip, and the rest of the budget can go to a tool or a hat."
-   }
+   },
+   "related": [
+    "gifts-for-handy-husband",
+    "edc-gifts-for-boyfriend",
+    "coffee-gifts-for-dad"
+   ],
+   "context_links": [
+    {
+     "placement": "classic-legendary-bottle-1-1-qt-1",
+     "target": "gifts-for-father-in-law",
+     "anchor": "a classic present for your partner’s father",
+     "text": "If you're shopping for family, this thermos is {link}."
+    },
+    {
+     "placement": "rev",
+     "target": "gifts-for-handy-husband",
+     "anchor": "practical tools for a husband who fixes things",
+     "text": "Shopping for your husband instead? See our {link}."
+    }
+   ]
   },
   {
    "slug": "gifts-for-father-in-law",
@@ -2249,7 +2352,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Alaskan Guide Shirt. It's classic, and he'll wear it all season."
-   }
+   },
+   "related": [
+    "camping-gifts-under-100",
+    "gifts-for-bourbon-lover",
+    "coffee-gifts-for-dad"
+   ],
+   "context_links": [
+    {
+     "placement": "classic-legendary-bottle-1-1-qt-1",
+     "target": "camping-gifts-under-100",
+     "anchor": "outdoor gear for someone who loves camping",
+     "text": "If he enjoys the outdoors, browse our {link}."
+    }
+   ]
   },
   {
    "slug": "cozy-winter-gifts-for-him",
@@ -2443,7 +2559,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the Maritime Shirt Jacket. He'll wear it from first frost to spring."
-   }
+   },
+   "related": [
+    "camping-gifts-under-100",
+    "gifts-for-father-in-law",
+    "leather-anniversary-gifts"
+   ],
+   "context_links": [
+    {
+     "placement": "watch-cap-otter-green",
+     "target": "camping-gifts-under-100",
+     "anchor": "gear for cold mornings at the campsite",
+     "text": "If he camps, you can pair this cap with {link}."
+    }
+   ]
   },
   {
    "slug": "first-christmas-gifts-new-boyfriend",
@@ -2621,7 +2750,20 @@
      ]
     ],
     "cta": "If you only buy one thing, make it the beanie. It's warm and useful without saying too much."
-   }
+   },
+   "related": [
+    "edc-gifts-for-boyfriend",
+    "leather-anniversary-gifts",
+    "cozy-winter-gifts-for-him"
+   ],
+   "context_links": [
+    {
+     "placement": "fit",
+     "target": "edc-gifts-for-boyfriend",
+     "anchor": "wallets and pocket tools he’ll carry every day",
+     "text": "If your boyfriend prefers everyday carry, see our {link}."
+    }
+   ]
   },
   {
    "slug": "singles-day-gifts-for-him",
@@ -2919,7 +3061,12 @@
      ]
     ],
     "cta": "If you buy one thing on 11.11, make it the Skeletool. He'll carry it every day, and it's worth buying whether or not there's a sale."
-   }
+   },
+   "related": [
+    "edc-gifts-for-boyfriend",
+    "camping-gifts-under-100",
+    "gifts-for-handy-husband"
+   ]
   },
   {
    "slug": "black-friday-gifts-for-him",
@@ -3242,7 +3389,12 @@
      ]
     ],
     "cta": "If you buy one big thing this Black Friday, make it the Opus 2. He'll use it every morning, and it's worth it whether or not it's on sale."
-   }
+   },
+   "related": [
+    "leather-anniversary-gifts",
+    "gifts-for-handy-husband",
+    "gifts-for-bourbon-lover"
+   ]
   },
   {
    "slug": "last-minute-christmas-gifts-for-him",
@@ -3608,7 +3760,32 @@
      ]
     ],
     "cta": "If you're short on time, get the Seafarer Beanie. Taylor Stitch posts the shortest typical shipping time on this list (most orders arrive within 3 business days of shipping, though it asks you to allow 5-10), and a good beanie suits almost any guy."
-   }
+   },
+   "related": [
+    "cozy-winter-gifts-for-him",
+    "gifts-for-handy-husband",
+    "gifts-for-bourbon-lover"
+   ],
+   "context_links": [
+    {
+     "placement": "seafarer-beanie-in-natural-donegal-2611",
+     "target": "cozy-winter-gifts-for-him",
+     "anchor": "cold-weather clothing he’ll keep wearing",
+     "text": "If you're shopping for winter beyond the holidays, see our {link}."
+    }
+   ]
+  }
+ ],
+ "home_featured_links": [
+  {
+   "target": "gifts-for-father-in-law",
+   "anchor": "safe, classic picks for her dad",
+   "text": "Shopping for a father-in-law? Browse {link}."
+  },
+  {
+   "target": "leather-anniversary-gifts",
+   "anchor": "leather keepsakes for your third anniversary",
+   "text": "Celebrating an anniversary? See our {link}."
   }
  ]
 }

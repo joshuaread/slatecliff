@@ -132,6 +132,40 @@ def write(path, s):
     open(f, 'w').write(s)
 
 G = D['guides']; BY = {g['slug']: g for g in G}
+# Editorial internal links live in site.json. Validate before writing any pages.
+def context_html(g, placement):
+    out = ''
+    for c in g.get('context_links', []):
+        if c['placement'] == placement:
+            before, after = c['text'].split('{link}')
+            a = f'<a class="norewrite" href="/guides/{e(c["target"])}/">{e(c["anchor"])}</a>'
+            out += f'<p class="context-link">{e(before)}{a}{e(after)}</p>'
+    return out
+
+def validate_context(src, c, placements):
+    if c['target'] not in BY or c['target'] == src:
+        raise ValueError(f"Invalid internal link target from {src}: {c['target']}")
+    if c['placement'] not in placements:
+        raise ValueError(f"Invalid internal link placement in {src}: {c['placement']}")
+    if c['text'].count('{link}') != 1 or not c['anchor'].strip():
+        raise ValueError(f"Invalid internal link text in {src}: {c}")
+
+for g in G:
+    rel = g.get('related', [])
+    if len(rel) != 3 or len(set(rel)) != 3 or any(r not in BY or r == g['slug'] for r in rel):
+        raise ValueError(f"{g['slug']} must list three distinct related guides, excluding itself")
+    placements = {p['id'] for p in order(g)}
+    if g.get('best'):
+        placements.add('fit')
+    targets = set()
+    for c in g.get('context_links', []):
+        validate_context(g['slug'], c, placements)
+        if c['target'] in targets:
+            raise ValueError(f"Duplicate contextual link in {g['slug']}: {c['target']}")
+        targets.add(c['target'])
+for c in D.get('home_featured_links', []):
+    validate_context('/', dict(c, placement='home'), {'home'})
+
 TRUST = f'<ul class="trust" aria-label="Why you can trust this list"><li>Hand-picked; merchants can&#x27;t pay to be listed</li><li>Prices checked {CHECKED}</li><li>Links go straight to the merchant</li><li><a href="/affiliate-disclosure/">We may earn a commission</a> · <a href="/about/">How we pick</a></li></ul>'
 DISC = f'<p class="ftc"><strong>Disclosure:</strong> SlateCliff may earn a commission if you buy through links on this page, at no extra cost to you. <a href="/affiliate-disclosure/">Learn more</a>.</p>'
 
@@ -195,7 +229,7 @@ def best_body(g):
     <p class="price">{money(p['price'])} <span>as of {p.get('price_checked', CHECKED)}; prices may change</span></p>
     <p>{e(p['why'])}</p>
     <p><strong>Best suited for:</strong> {e(b['best_for'][p['id']][0].upper() + b['best_for'][p['id']][1:])}. {e(b['dim'])}: {e(b['table'][p['id']][0].lower())}; used {e(b['table'][p['id']][1].lower())}.</p>{note}
-    <a class="btn" href="{e(link(p))}" target="_blank" rel="sponsored nofollow noopener">Buy at {e(p['merchant'])}<span class="sr"> (opens in a new tab)</span></a>
+    <a class="btn" href="{e(link(p))}" target="_blank" rel="sponsored nofollow noopener">Buy at {e(p['merchant'])}<span class="sr"> (opens in a new tab)</span></a>{context_html(g, p['id'])}
   </div>
 </li>'''
     rows = ''.join(f'<tr><td>{n}</td><td><a href="#{e(p["id"])}">{e(p["name"])}</a></td><td>{money(p["price"])}</td>' + ''.join(f'<td>{e(c)}</td>' for c in b['table'][p['id']]) + '</tr>' for n, p in enumerate(ps, 1))
@@ -223,7 +257,7 @@ def best_body(g):
 <h2>Side-by-side comparison</h2><p>The same four criteria: {e(b['dim'].lower())}, price, where he uses it, and how often.</p>
 <div class="tbl"><table><thead><tr><th>#</th><th>Gift</th><th>Price</th><th>{e(b['dim'])}</th><th>Where</th><th>How often</th></tr></thead><tbody>{rows}</tbody></table></div>
 <h2>{e(b['fit_h'])}</h2>
-<div class="tbl"><table><thead><tr><th>If he…</th><th>Get</th><th>Or</th></tr></thead><tbody>{uc}</tbody></table></div>
+<div class="tbl"><table><thead><tr><th>If he…</th><th>Get</th><th>Or</th></tr></thead><tbody>{uc}</tbody></table></div>{context_html(g, 'fit')}
 <h2>Frequently asked questions</h2>{faq}
 <h2>Get him the #1 pick</h2><p>{e(b['cta'])} It's {money(top['price'])}. It ships straight from {e(top['merchant'])}. </p><p><a class="btn" href="{e(link(top))}" target="_blank" rel="sponsored nofollow noopener">Get the {e(top['name'])} at {e(top['merchant'])}<span class="sr"> (opens in a new tab)</span></a></p>{trust}
 </article>'''
@@ -241,11 +275,11 @@ for g in G:
     <h2>{e(p['name'])}</h2>
     <p class="price">{money(p['price'])} <span>as of {p.get('price_checked', CHECKED)}; prices may change</span></p>
     <p>{e(p['why'])}</p>{note}
-    <a class="btn" href="{e(link(p))}" target="_blank" rel="sponsored nofollow noopener">Buy at {e(p['merchant'])}<span class="sr"> (opens in a new tab)</span></a>
+    <a class="btn" href="{e(link(p))}" target="_blank" rel="sponsored nofollow noopener">Buy at {e(p['merchant'])}<span class="sr"> (opens in a new tab)</span></a>{context_html(g, p['id'])}
   </div>
 </li>'''
     head = f'<script type="application/ld+json">{json.dumps(guide_ld(g, ps), ensure_ascii=False)}</script>'
-    others = ''.join(card(BY[s]) for s in [x['slug'] for x in G if x['slug'] != g['slug']][:3])
+    others = ''.join(card(BY[s]) for s in g['related'])
     body = best_body(g) + f'''
 {newsletter()}
 <section class="wrap"><p class="eyebrow">Keep browsing</p><div class="ggrid">{others}</div></section>''' if g.get('best') else f'''{DISC}
@@ -280,6 +314,9 @@ write('/guides/', page('/guides/', 'All Gift Guides for Him | SlateCliff', 'Ever
 HERO_PS = [lead(BY[s]) for s in ['cozy-winter-gifts-for-him', 'leather-anniversary-gifts', 'coffee-gifts-for-dad', 'edc-gifts-for-boyfriend']]
 HERO = '<div class="hgrid">' + ''.join(im(p, 600, '(max-width:640px) 50vw, 27vw', False, hi=(k == 0)) for k, p in enumerate(HERO_PS)) + '</div><p class="hcap">Gifts he\'ll reach for every day, not stash in a drawer.</p>'
 feat = ['first-christmas-gifts-new-boyfriend', 'stocking-stuffers-under-30', 'coffee-gifts-for-dad', 'cozy-winter-gifts-for-him']
+home_links = D.get('home_featured_links', [])
+feat = [c['target'] for c in home_links] + [s for s in feat if s not in {c['target'] for c in home_links}]
+home_context = context_html({'context_links': [dict(c, placement='home') for c in home_links]}, 'home')
 def chips(opts, key):
     return ''.join(f'<li><a href="/guides/#{key}-{k}">{e(t)}</a></li>' for k, t in opts if any(g[key] == k for g in G) or (key == 'guy' and k in GUY_EXTRA))
 body = f'''<section class="hero">
@@ -292,7 +329,7 @@ body = f'''<section class="hero">
     {TRUST}
   </div>
 </section>
-<section class="wrap"><div class="row-h"><h2>Featured guides</h2><a class="more" href="/guides/">View all</a></div><div class="ggrid">{''.join(card(BY[s]) for s in feat)}</div></section>
+<section class="wrap"><div class="row-h"><h2>Featured guides</h2><a class="more" href="/guides/">View all</a></div><div class="ggrid">{''.join(card(BY[s]) for s in feat)}</div>{home_context}</section>
 <section class="wrap browse">
   <div><p class="eyebrow">Browse by</p><h2>Occasion</h2><ul class="chips">{chips(OCC, 'occasion')}</ul></div>
   <div><p class="eyebrow">Browse by</p><h2>Budget</h2><ul class="chips">{chips(BUD, 'budget')}</ul></div>
