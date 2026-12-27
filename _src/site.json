@@ -956,7 +956,7 @@
      "placement": "classic-easy-fill-wide-mouth-flask-8-oz",
      "target": "gifts-for-bourbon-lover",
      "anchor": "more ideas for the bourbon drinker",
-     "text": "If he drinks bourbon, see {link}."
+     "text": "You can also browse {link}."
     }
    ]
   },
@@ -1155,7 +1155,7 @@
      "placement": "leather-wrap-journal",
      "target": "gifts-for-bourbon-lover",
      "anchor": "flasks and tasting gifts for someone who drinks bourbon",
-     "text": "If he keeps tasting notes, pair this journal with {link}."
+     "text": "If he enjoys bourbon, see our {link}."
     }
    ]
   },
@@ -1765,7 +1765,7 @@
      "placement": "rev",
      "target": "edc-gifts-for-boyfriend",
      "anchor": "a first multitool for your boyfriend",
-     "text": "Shopping for a boyfriend instead? See our guide to choosing {link}."
+     "text": "Shopping for someone else? See our everyday carry guide for {link}."
     }
    ]
   },
@@ -3779,13 +3779,11 @@
  "home_featured_links": [
   {
    "target": "gifts-for-father-in-law",
-   "anchor": "safe, classic picks for her dad",
-   "text": "Shopping for a father-in-law? Browse {link}."
+   "anchor": "safe, classic picks for your father-in-law"
   },
   {
    "target": "leather-anniversary-gifts",
-   "anchor": "leather keepsakes for your third anniversary",
-   "text": "Celebrating an anniversary? See our {link}."
+   "anchor": "leather keepsakes for your third anniversary"
   }
  ]
 }

@@ -104,13 +104,13 @@ def collage(ps, sizes, lazy=True, hi=False):
     a, b, c = ps[:3]
     return (f'<div class="clg">{im(a, 600, sizes, lazy, "c1", hi=hi)}{im(b, 300, "(max-width:640px) 45vw, 12vw", lazy, "c2")}{im(c, 300, "(max-width:640px) 45vw, 12vw", lazy, "c3")}</div>')
 
-def card(g, lazy=True):
+def card(g, lazy=True, description=''):
     ps = [P[i] for i in g['picks']]
     lo, hi = min(p['price'] for p in ps), max(p['price'] for p in ps)
     return f'''<a class="gcard" href="/guides/{g['slug']}/">
   <div class="gimg has-img">{collage(order(g), "(max-width:900px) 46vw, 22vw", lazy)}</div>
   <p class="eyebrow">{len(ps)} picks · {money(lo)}–{money(hi)}</p>
-  <h3>{e(g['title'])}</h3>
+  <h3>{e(g['title'])}</h3>{f'<p class="muted">{e(description)}</p>' if description else ''}
 </a>'''
 
 def img_src(u, w):
@@ -164,7 +164,8 @@ for g in G:
             raise ValueError(f"Duplicate contextual link in {g['slug']}: {c['target']}")
         targets.add(c['target'])
 for c in D.get('home_featured_links', []):
-    validate_context('/', dict(c, placement='home'), {'home'})
+    if c['target'] not in BY or not c['anchor'].strip():
+        raise ValueError(f"Invalid homepage featured guide: {c}")
 
 TRUST = f'<ul class="trust" aria-label="Why you can trust this list"><li>Hand-picked; merchants can&#x27;t pay to be listed</li><li>Prices checked {CHECKED}</li><li>Links go straight to the merchant</li><li><a href="/affiliate-disclosure/">We may earn a commission</a> · <a href="/about/">How we pick</a></li></ul>'
 DISC = f'<p class="ftc"><strong>Disclosure:</strong> SlateCliff may earn a commission if you buy through links on this page, at no extra cost to you. <a href="/affiliate-disclosure/">Learn more</a>.</p>'
@@ -316,7 +317,7 @@ HERO = '<div class="hgrid">' + ''.join(im(p, 600, '(max-width:640px) 50vw, 27vw'
 feat = ['first-christmas-gifts-new-boyfriend', 'stocking-stuffers-under-30', 'coffee-gifts-for-dad', 'cozy-winter-gifts-for-him']
 home_links = D.get('home_featured_links', [])
 feat = [c['target'] for c in home_links] + [s for s in feat if s not in {c['target'] for c in home_links}]
-home_context = context_html({'context_links': [dict(c, placement='home') for c in home_links]}, 'home')
+home_descriptions = {c['target']: c['anchor'][0].upper() + c['anchor'][1:] for c in home_links}
 def chips(opts, key):
     return ''.join(f'<li><a href="/guides/#{key}-{k}">{e(t)}</a></li>' for k, t in opts if any(g[key] == k for g in G) or (key == 'guy' and k in GUY_EXTRA))
 body = f'''<section class="hero">
@@ -329,7 +330,7 @@ body = f'''<section class="hero">
     {TRUST}
   </div>
 </section>
-<section class="wrap"><div class="row-h"><h2>Featured guides</h2><a class="more" href="/guides/">View all</a></div><div class="ggrid">{''.join(card(BY[s]) for s in feat)}</div>{home_context}</section>
+<section class="wrap"><div class="row-h"><h2>Featured guides</h2><a class="more" href="/guides/">View all</a></div><div class="ggrid">{''.join(card(BY[s], description=home_descriptions.get(s, '')) for s in feat)}</div></section>
 <section class="wrap browse">
   <div><p class="eyebrow">Browse by</p><h2>Occasion</h2><ul class="chips">{chips(OCC, 'occasion')}</ul></div>
   <div><p class="eyebrow">Browse by</p><h2>Budget</h2><ul class="chips">{chips(BUD, 'budget')}</ul></div>
