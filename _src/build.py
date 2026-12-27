@@ -104,13 +104,13 @@ def collage(ps, sizes, lazy=True, hi=False):
     a, b, c = ps[:3]
     return (f'<div class="clg">{im(a, 600, sizes, lazy, "c1", hi=hi)}{im(b, 300, "(max-width:640px) 45vw, 12vw", lazy, "c2")}{im(c, 300, "(max-width:640px) 45vw, 12vw", lazy, "c3")}</div>')
 
-def card(g, lazy=True, description=''):
+def card(g, lazy=True, description='', category=''):
     ps = [P[i] for i in g['picks']]
     lo, hi = min(p['price'] for p in ps), max(p['price'] for p in ps)
     return f'''<a class="gcard" href="/guides/{g['slug']}/">
   <div class="gimg has-img">{collage(order(g), "(max-width:900px) 46vw, 22vw", lazy)}</div>
   <p class="eyebrow">{len(ps)} picks · {money(lo)}–{money(hi)}</p>
-  <h3>{e(g['title'])}</h3>{f'<p class="muted">{e(description)}</p>' if description else ''}
+  <h3>{e(g['title'])}</h3>{f'<p class="muted">{e(description)}</p>' if description else ''}{f'<p class="eyebrow">{e(category)}</p>' if category else ''}
 </a>'''
 
 def img_src(u, w):
@@ -167,6 +167,32 @@ for c in D.get('home_featured_links', []):
     if c['target'] not in BY or not c['anchor'].strip():
         raise ValueError(f"Invalid homepage featured guide: {c}")
 
+# Sitemap dates are editorial dates, independent of price checks and build time.
+# Guides share one date across the visible byline, structured data, and sitemap.
+from datetime import datetime
+def iso(d): return datetime.strptime(d, '%B %d, %Y').date().isoformat()
+
+urls = ['/', '/guides/'] + [f"/guides/{g['slug']}/" for g in G] + ['/about/', '/contact/', '/affiliate-disclosure/', '/privacy/']
+LM = {}
+for g in G:
+    path = f"/guides/{g['slug']}/"
+    updated = g.get('best', {}).get('updated')
+    if not updated:
+        raise ValueError(f"{g['slug']} needs an updated date")
+    LM[path] = iso(updated)
+    published = g['best'].get('published')
+    if published and LM[path] < iso(published):
+        raise ValueError(f"{g['slug']} updated date precedes its published date")
+for path, updated in D['page_lastmod'].items():
+    if path in LM or path not in urls:
+        raise ValueError(f"Invalid or duplicate page_lastmod path: {path}")
+    LM[path] = iso(updated)
+missing = [u for u in urls if u not in LM]
+if missing:
+    raise ValueError(f"Missing sitemap dates: {missing}")
+if LM['/privacy/'] != iso(PRIV_UPDATED):
+    raise ValueError("Privacy sitemap date must match PRIV_UPDATED")
+
 TRUST = f'<ul class="trust" aria-label="Why you can trust this list"><li>Hand-picked; merchants can&#x27;t pay to be listed</li><li>Prices checked {CHECKED}</li><li>Links go straight to the merchant</li><li><a href="/affiliate-disclosure/">We may earn a commission</a> · <a href="/about/">How we pick</a></li></ul>'
 DISC = f'<p class="ftc"><strong>Disclosure:</strong> SlateCliff may earn a commission if you buy through links on this page, at no extra cost to you. <a href="/affiliate-disclosure/">Learn more</a>.</p>'
 
@@ -174,8 +200,6 @@ def strip(ps, lazy=True, n=None):
     return '<div class="strip">' + ''.join(f'<figure>{im(p, 600, "(max-width:640px) 31vw, 300px", lazy, hi=(not lazy and k==0))}</figure>' for k, p in enumerate(ps)) + '</div>'
 
 
-from datetime import datetime
-def iso(d): return datetime.strptime(d, '%B %d, %Y').date().isoformat()
 def guide_ld(g, ps):
     """Structured data for AI Overviews / rich results. Only facts already on the page: no ratings or reviews."""
     url = f"{SITE}/guides/{g['slug']}/"; b = g.get('best') or {}
@@ -297,19 +321,64 @@ for g in G:
     desc = (g['best']['intro'] if g.get('best') else g['intro'])[:155].rsplit(' ', 1)[0] + '…'
     write(f"/guides/{g['slug']}/", page(f"/guides/{g['slug']}/", g.get('best', {}).get('title_tag') or f"{g.get('best', {}).get('h1', g['title'])} | SlateCliff", desc, body, head, 'article', lead(g)['image'], alt(lead(g))))
 
-# Guides index
-def section(id_, label, opts, key):
-    rows = ''
-    for k, t in opts:
-        gs = [g for g in G if g[key] == k] + [BY[s] for s in (GUY_EXTRA.get(k, []) if key == 'guy' else [])]
-        if not gs: continue
-        rows += f'<h3 class="subh" id="{key}-{k}">{e(t)}</h3><ul class="list">' + ''.join(f'<li><a href="/guides/{x["slug"]}/">{e(x["title"])}</a></li>' for x in gs) + '</ul>'
-    return f'<section class="wrap idx" id="{id_}"><p class="eyebrow">Browse</p><h2>{label}</h2>{rows}</section>'
-body = f'''<section class="ghero"><p class="eyebrow">All guides</p><h1>The guides</h1><p class="lede">{len(G)} short lists, each built around one kind of guy or one occasion. No 100-item roundups.</p></section>
-<section class="wrap"><div class="ggrid">{''.join(card(g, k >= 4) for k, g in enumerate(G))}</div></section>
-{section('occasion', 'By occasion', OCC, 'occasion')}{section('budget', 'By budget', BUD, 'budget')}{section('guy', 'By type of guy', GUY, 'guy')}
-{newsletter()}'''
-write('/guides/', page('/guides/', 'All Gift Guides for Him | SlateCliff', 'Every SlateCliff gift guide for him, by occasion, budget, and type of guy. Short, curated lists that link straight to the maker.', body, og_img=lead(G[0])['image'], og_alt=alt(lead(G[0]))))
+# Guides index: each guide appears once in the main content.
+IDX = D['guides_index']
+
+def editorial(p):
+    if isinstance(p, str):
+        return e(p)
+    links = p['links']
+    placeholders = re.findall(r'\{([a-z0-9_-]+)\}', p['text'])
+    if sorted(placeholders) != sorted(links):
+        raise ValueError(f"Invalid guides index links: {p['text']}")
+    def replace(m):
+        l = links[m.group(1)]
+        href = l['href']
+        if not href.startswith(('/', '#')) or href.startswith('//') or not l['anchor'].strip():
+            raise ValueError(f"Invalid guides index link: {l}")
+        return f'<a class="norewrite" href="{e(href)}">{e(l["anchor"])}</a>'
+    return re.sub(r'\{([a-z0-9_-]+)\}', replace, p['text'])
+
+listed = [slug for group in IDX['groups'] for slug, _ in group['guides']]
+if len(listed) != len(set(listed)) or set(listed) != set(BY):
+    raise ValueError("Guides index must list every guide exactly once")
+
+# Preserve existing homepage and bookmark anchors without repeating the guide lists.
+# A category anchor leads to the first matching guide in the directory.
+legacy_anchors = {slug: [] for slug in listed}
+for key, opts in [('occasion', OCC), ('budget', BUD), ('guy', GUY)]:
+    for k, _ in opts:
+        matches = [slug for slug in listed if BY[slug][key] == k or (key == 'guy' and slug in GUY_EXTRA.get(k, []))]
+        if matches:
+            legacy_anchors[matches[0]].append(f'{key}-{k}')
+
+def directory_card(slug, description, lazy):
+    anchors = ''.join(f'<span id="{e(a)}"></span>' for a in legacy_anchors[slug])
+    occasion = dict(OCC)[BY[slug]['occasion']]
+    return f'<div>{anchors}{card(BY[slug], lazy, description, category=occasion)}</div>'
+
+groups_html = ''
+position = 0
+for group in IDX['groups']:
+    cards = ''
+    for slug, description in group['guides']:
+        cards += directory_card(slug, description, position >= 4)
+        position += 1
+    gid = e(group['id'])
+    groups_html += f'<section class="wrap idx" id="{gid}" aria-labelledby="{gid}-h"><p class="eyebrow">{e(group["eyebrow"])}</p><h2 id="{gid}-h">{e(group["h2"])}</h2><p>{editorial(group["intro"])}</p><div class="ggrid">{cards}</div></section>\n'
+
+choosing = IDX['choosing']
+choosing_html = ''.join(f'<div id="{e(c["id"])}"><h3>{e(c["h3"])}</h3><p>{editorial(c["p"])}</p></div>' for c in choosing['items'])
+index_updated = D['page_lastmod']['/guides/']
+body = f"""{DISC}
+<section class="ghero"><p class="eyebrow">All guides</p><h1>{e(IDX['h1'])}</h1>
+{''.join(f'<p class="lede">{editorial(p)}</p>' for p in IDX['intro'])}
+<p class="muted small">By the SlateCliff editors · Updated <time datetime="{LM['/guides/']}">{e(index_updated)}</time></p>
+</section>
+<section class="wrap idx" aria-labelledby="choose-h"><h2 id="choose-h">{e(choosing['h2'])}</h2><p>{editorial(choosing['intro'])}</p><div class="how">{choosing_html}</div></section>
+{groups_html}<section class="wrap idx"><h2>{e(IDX['closing']['h2'])}</h2><p>{editorial(IDX['closing']['p'])}</p></section>
+{newsletter()}"""
+write('/guides/', page('/guides/', IDX['title'], IDX['description'], body, og_img=lead(G[0])['image'], og_alt=alt(lead(G[0]))))
 
 # Home
 HERO_PS = [lead(BY[s]) for s in ['cozy-winter-gifts-for-him', 'leather-anniversary-gifts', 'coffee-gifts-for-dad', 'edc-gifts-for-boyfriend']]
@@ -319,7 +388,15 @@ home_links = D.get('home_featured_links', [])
 feat = [c['target'] for c in home_links] + [s for s in feat if s not in {c['target'] for c in home_links}]
 home_descriptions = {c['target']: c['anchor'][0].upper() + c['anchor'][1:] for c in home_links}
 def chips(opts, key):
-    return ''.join(f'<li><a href="/guides/#{key}-{k}">{e(t)}</a></li>' for k, t in opts if any(g[key] == k for g in G) or (key == 'guy' and k in GUY_EXTRA))
+    out = ''
+    for k, t in opts:
+        matches = [g['slug'] for g in G if g[key] == k or (key == 'guy' and g['slug'] in GUY_EXTRA.get(k, []))]
+        if not matches:
+            continue
+        # A category with one guide goes directly to it; broader categories use the directory.
+        href = f'/guides/{matches[0]}/' if len(matches) == 1 else f'/guides/#{key}-{k}'
+        out += f'<li><a href="{e(href)}">{e(t)}</a></li>'
+    return out
 body = f'''<section class="hero">
   <div class="hero-img has-img">{HERO}</div>
   <div class="hero-txt">
@@ -394,8 +471,6 @@ simple('/contact/', 'Contact', 'How to reach SlateCliff: questions about a gift,
 write('/404.html', page('/404.html', 'Page not found | SlateCliff', 'Page not found.', '<section class="ghero"><h1>Page not found</h1><p class="lede">That page doesn\'t exist. <a href="/guides/">Browse the guides</a> instead.</p></section><section class="wrap"><p class="eyebrow">Popular guides</p><div class="ggrid">' + ''.join(card(BY[s]) for s in ['first-christmas-gifts-new-boyfriend', 'stocking-stuffers-under-30', 'coffee-gifts-for-dad', 'cozy-winter-gifts-for-him']) + '</div></section>'))
 
 # sitemap / robots
-urls = ['/', '/guides/'] + [f"/guides/{g['slug']}/" for g in G] + ['/about/', '/contact/', '/affiliate-disclosure/', '/privacy/']
-LM = {f"/guides/{g['slug']}/": iso(g.get('best', {}).get('updated', CHECKED)) for g in G}
-open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{LM.get(u, iso(CHECKED))}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{LM[u]}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('built', len(urls), 'pages')
